@@ -2,19 +2,10 @@ local function set_base_colors()
   local get_colors = require "theme.colors"
   local colors = get_colors()
 
-  if vim.g.neovide then
-    -- Manually set background color in neovide instead of using terminal color
-    vim.api.nvim_set_hl(0, "Normal", { fg = colors.text_primary, bg = colors.background_dark })
-  else
-    vim.api.nvim_set_hl(0, "Normal", { fg = colors.text_primary, bg = colors.background })
-  end
+  vim.api.nvim_set_hl(0, "Normal", { fg = colors.text_primary, bg = colors.background })
   vim.api.nvim_set_hl(0, "Constant", { fg = colors.constant })
-  vim.api.nvim_set_hl(0, "NormalFloat", { fg = colors.text_primary, bg = colors.background_dark })
-  vim.api.nvim_set_hl(
-    0,
-    "FloatBorder",
-    { fg = colors.background_dark, bg = colors.background_dark }
-  )
+  vim.api.nvim_set_hl(0, "NormalFloat", { fg = colors.text_primary, bg = colors.float_bg })
+  vim.api.nvim_set_hl(0, "FloatBorder", { fg = colors.float_bg, bg = colors.float_bg })
   vim.api.nvim_set_hl(0, "FloatTitle", { fg = colors.text_primary, bg = "none" })
   vim.api.nvim_set_hl(0, "MsgArea", { fg = colors.red })
   vim.api.nvim_set_hl(0, "DefinitionBorder", { fg = colors.red })
@@ -76,6 +67,7 @@ local function set_base_colors()
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", {})
 
   vim.api.nvim_set_hl(0, "DiagnosticFloatingError", { fg = colors.diagnostics_error })
+  vim.api.nvim_set_hl(0, "LspInlayHint", { fg = colors.comment, bg = "none", italic = true })
 end
 
 return set_base_colors

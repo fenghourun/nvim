@@ -1,54 +1,105 @@
-local function setup_ui_plugins()
-  local alpha = require "plugins.ui.alpha"
-  local config_noice = require "plugins.ui.noice"
-  local gitsigns = require "plugins.ui.gitsigns"
-  local colorizer = require "plugins.ui.colorizer"
-  local config_lualine = require "plugins.ui.lualine"
-  local config_ibl = require "plugins.ui.indent-blankline"
-  local scrollview = require "plugins.ui.scrollview"
-  local config_barbar = require "plugins.ui.barbar"
+local gitsigns = require "plugins.ui.gitsigns"
 
-  return {
-    {
-
-      "folke/noice.nvim",
-      event = "VeryLazy",
-      config = config_noice,
+return {
+  {
+    "folke/noice.nvim",
+    event = "VeryLazy",
+    dependencies = { "MunifTanjim/nui.nvim" },
+    opts = {
+      messages = {
+        enabled = true,
+        view = "notify",
+        view_error = "notify",
+        view_warn = "notify",
+        view_history = "messages",
+        view_search = "virtualtext",
+      },
+      views = {
+        mini = {
+          timeout = 5000,
+        },
+        hover = {
+          border = {
+            style = "none",
+            padding = { 1, 2 },
+          },
+          win_options = {
+            winhighlight = {
+              Normal = "NormalFloat",
+              FloatBorder = "FloatBorder",
+            },
+          },
+        },
+      },
+      lsp = {
+        override = {
+          ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+          ["vim.lsp.util.stylize_markdown"] = true,
+        },
+        progress = {
+          enabled = true,
+        },
+      },
+      presets = {
+        bottom_search = true,
+        command_palette = true,
+        long_message_to_split = true,
+        inc_rename = false,
+        lsp_doc_border = false,
+      },
     },
-    alpha,
-    {
-      "folke/which-key.nvim",
-      event = "VeryLazy",
-      opts = {},
+  },
+  {
+    "folke/which-key.nvim",
+    event = "VeryLazy",
+    opts = {},
+  },
+  gitsigns,
+  {
+    "echasnovski/mini.nvim",
+    version = "*",
+    event = "VeryLazy",
+    config = function()
+      local mini_icons = require "mini.icons"
+      mini_icons.setup()
+      mini_icons.mock_nvim_web_devicons()
+    end,
+  },
+  {
+    "romgrk/barbar.nvim",
+    event = "VeryLazy",
+    dependencies = { "echasnovski/mini.nvim" },
+    init = function()
+      vim.g.barbar_auto_setup = false
+    end,
+    opts = {
+      icons = {
+        buffer_index = false,
+        buffer_number = false,
+        filetype = {
+          custom_colors = false,
+          enabled = true,
+        },
+        separator_at_end = false,
+      },
     },
-    gitsigns,
-    {
-      "echasnovski/mini.nvim",
-      version = "*",
-      config = function()
-        local mini_icons = require "mini.icons"
-        mini_icons.setup()
-        mini_icons.mock_nvim_web_devicons()
-      end,
+  },
+  {
+    "catgoose/nvim-colorizer.lua",
+    event = "VeryLazy",
+    opts = {
+      filetypes = { "*" },
     },
-    {
-      "romgrk/barbar.nvim",
-      config = config_barbar,
-      -- TODO: Use mini.icons instead
-      dependencies = { "nvim-tree/nvim-web-devicons" },
-    },
-    {
-      "lukas-reineke/indent-blankline.nvim",
-      main = "ibl",
-      config = config_ibl,
-    },
-    colorizer,
-    {
-      "nvim-lualine/lualine.nvim",
-      config = config_lualine,
-    },
-    scrollview,
-  }
-end
-
-return setup_ui_plugins
+  },
+  {
+    "nvim-lualine/lualine.nvim",
+    event = "VeryLazy",
+    config = function()
+      require "plugins.ui.lualine"()
+    end,
+  },
+  {
+    "dstein64/nvim-scrollview",
+    event = "VeryLazy",
+  },
+}

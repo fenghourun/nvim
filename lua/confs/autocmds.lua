@@ -1,19 +1,5 @@
-local config_lualine = require "plugins.ui.lualine"
-local config_ibl = require "plugins.ui.indent-blankline"
-local set_colorscheme = require "colorscheme"
-
 local function set_autocmds()
-  -- Reapply custom highlights on background change without changing colorscheme
-  vim.api.nvim_create_autocmd("OptionSet", {
-    pattern = "background",
-    callback = function()
-      set_colorscheme()
-      config_lualine()
-      config_ibl()
-    end,
-  })
-
-  -- Dont continue comments on next line after enter
+  -- Don't continue comments on next line after enter
   vim.api.nvim_create_autocmd("FileType", {
     pattern = "*",
     callback = function()
@@ -38,13 +24,18 @@ local function set_autocmds()
     end,
   })
 
-  -- Format on save via LSP
+  -- LSP attach hooks
   local format_group = vim.api.nvim_create_augroup("LspFormatOnSave", { clear = true })
   vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
       local client = vim.lsp.get_client_by_id(args.data.client_id)
       if not client then
         return
+      end
+
+      -- Native 0.12 LSP completion (on-demand via <C-Space> / <C-x><C-o>)
+      if client:supports_method "textDocument/completion" then
+        vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = false })
       end
 
       -- Biome owns formatting for JSON/JS/TS. jsonls and ts_ls also advertise
@@ -70,8 +61,11 @@ local function set_autocmds()
         })
       end
 
-      -- Enable inlay hints for Lean only (for now)
-      if client.name == "leanls" and client:supports_method "textDocument/inlayHint" then
+      -- Enable inlay hints for Rust and Lean (toggle anytime with <leader>th)
+      if
+        (client.name == "rust_analyzer" or client.name == "leanls")
+        and client:supports_method "textDocument/inlayHint"
+      then
         vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
       end
     end,

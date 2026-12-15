@@ -1,13 +1,14 @@
 local get_colors = require "theme.colors"
 
--- Filetypes/buftypes that should never show a winbar (dashboards, explorers, etc.)
+-- Filetypes that should never show a winbar
 local excluded_filetypes = {
-  ["neo-tree"] = true,
-  alpha = true,
   snacks_dashboard = true,
+  snacks_picker_list = true,
+  snacks_picker_input = true,
+  snacks_explorer = true,
   help = true,
   qf = true,
-  TelescopePrompt = true,
+  trouble = true,
   ["which-key"] = true,
 }
 

@@ -4,6 +4,9 @@ local function set_options()
     virtual_text = false,
     signs = true,
     update_in_insert = false,
+    float = {
+      border = { " ", " ", " ", " ", " ", " ", " ", " " },
+    },
   }
 
   vim.wo.wrap = true
@@ -24,23 +27,29 @@ local function set_options()
   vim.opt.foldminlines = 1
   vim.opt.foldlevelstart = 99
 
-  --- Make status line global (away from nvimtree)
+  -- Global statusline
   vim.opt.laststatus = 3
 
-  -- transparent background
+  -- Transparent popup menus
   vim.o.pumblend = 5
 
-  -- Case insensitive search
-  vim.opt.ignorecase = true
+  -- Completion (native 0.12 LSP completion)
+  vim.opt.completeopt = { "menu", "menuone", "noselect", "popup" }
+
+  -- Stay in sync with external file changes (e.g. agents editing on disk)
+  vim.opt.autoread = true
+  vim.opt.updatetime = 250
 
   -- Search
+  vim.opt.ignorecase = true
+  vim.opt.smartcase = true
   vim.opt.hlsearch = true
   vim.opt.incsearch = true
+
   vim.opt.termguicolors = true
   vim.opt.backspace = "indent,eol,start"
   vim.opt.number = true
   vim.opt.relativenumber = true
-
   vim.opt.cursorline = true
 
   -- Tabs and spaces
@@ -56,33 +65,19 @@ local function set_options()
   vim.opt.clipboard = "unnamedplus"
   vim.opt.scrolloff = 10
 
-  -- Left padding
+  -- Left padding & sign column
   vim.opt.numberwidth = 1
-
-  -- Set sign column always show
   vim.opt.signcolumn = "yes:2"
 
-  -- Cmdline replaces statusline
   vim.opt.cmdheight = 1
-
   vim.opt.timeoutlen = 500
   vim.opt.mouse = "nvi"
-
-  -- backup
   vim.opt.backupcopy = "yes"
 
-  vim.g.neovide_scale_factor = 1.3
-  vim.opt.linespace = 3
-  vim.g.neovide_cursor_trail_size = 0
-  vim.g.neovide_cursor_animation_length = 0
-  vim.g.neovide_scroll_animation_length = 0.1
-  vim.g.neovide_theme = "auto"
-  vim.g.neovide_opacity = 0.9
-
-  -- treat env files as bash
+  -- Treat .env files as shell
   vim.filetype.add {
     pattern = {
-      [".*%.env.*"] = "sh", -- Treat .env files as 'sh' filetype
+      [".*%.env.*"] = "sh",
     },
   }
 end

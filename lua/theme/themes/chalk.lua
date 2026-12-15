@@ -13,10 +13,7 @@ local base_colors = {
   background1 = "#23262a",
   background2 = "#2b2f33",
   background_dark = "#182b26",
-  foreground = "#c7c7c7",
   selection = "#29302b",
-  brown = "#453326",
-  -- auxilliery colors --> remove
   grey = "#a1aab4",
   line = "#504f4f",
   dark_green = "#003748",
@@ -29,13 +26,7 @@ local base_colors = {
 local M = {
   -- Base Colors
   black = base_colors.black,
-  -- background is intentionally transparent ("none") so the terminal's
-  -- background opacity (e.g. WezTerm's window_background_opacity) shows through.
-  -- Highlights that fill a large region (floats, folds) should reference this
-  -- instead of an opaque colour, otherwise they punch a solid box through the
-  -- transparency. Subtle exceptions (e.g. the treesitter-context banner) use a
-  -- fill close to the base background on purpose. See README "Transparency".
-  -- background = base_colors.background,
+  -- Transparent ("none") so the terminal's background opacity shows through.
   background = "none",
   background1 = base_colors.background1,
   background2 = base_colors.background2,
@@ -57,23 +48,35 @@ local M = {
   dark_purple = base_colors.dark_purple,
   yellow = base_colors.yellow,
   pink = base_colors.pink,
-  pmenu_bg = base_colors.background_light,
 
-  -- text
+  -- Text & UI
   text_primary = base_colors.white,
   text_highlight = base_colors.yellow,
   line_nr = base_colors.line,
-  -- Component specific colors
+  pmenu_bg = base_colors.background_light,
   pmenu_sel_bg = base_colors.selection,
-  statusline_bg = base_colors.background_light,
-  folder_bg = "#86a5ff",
   cursor_line_background = base_colors.background_light,
-  cursor_line_frontground = base_colors.line,
+  which_key_background = base_colors.background_dark,
+  noice_background = base_colors.background_light,
+  -- Foreground popup ramp matching Kitty's #182b26 → #1e362f muted dark-green hue (162°, ~28% sat)
+  float_bg = "#213b33",
+  float_sel = "#2a4b41",
+  ibl_line = "#2f302e",
+  ibl_scope = base_colors.red,
+  scrollview = "#3b3937",
+  search = "#393527",
+
+  -- Barbar
+  barbar_background = "none",
+  barbar_background_inactive = base_colors.background_light,
+  barbar_background_current = base_colors.background,
+  barbar_current_index = base_colors.background,
+  barbar_inactive_index = base_colors.background_light,
+
+  -- GitSigns
   git_signs_add = "#487e02",
   git_signs_blame = base_colors.line,
-  cmp_background = base_colors.background_light,
-  telescope_background = base_colors.background_light,
-  noice_background = base_colors.background_light,
+
   -- Lualine
   lualine_background = base_colors.background_dark,
   lualine_background_dark = "#2a75a6",
@@ -88,34 +91,12 @@ local M = {
   lualine_diff_change = base_colors.yellow,
   lualine_diff_delete = base_colors.red,
   lualine_branch = base_colors.magenta,
-  -- Barbar
-  -- barbar_background = base_colors.background,
-  barbar_background = "none",
-  barbar_background_inactive = base_colors.background_light,
-  barbar_background_current = base_colors.background,
-  barbar_current_index = base_colors.background,
-  barbar_inactive_index = base_colors.background_light,
-  which_key_background = base_colors.background_dark,
 
   -- Diagnostics
   diagnostics_error = "#f14c4c",
   diagnostic_unnecessary = "#a79d82",
-  diagnostic_background = "#201f1f",
 
-  ibl_line = "#2f302e",
-  ibl_scope = base_colors.red,
-  scrollview = "#3b3937",
-
-  -- Neo Tree
-  neo_tree_background = "none", -- base_colors.background,
-  neo_tree_modified = "#e2a974",
-  neo_tree_root_background = "#1a304d",
-  neo_tree_winbar_background = "#1a304d",
-  -- CMP
-  cmp_text = base_colors.grey,
-  winbar_background = base_colors.background,
-  -- Subtle green-tinted fill for the treesitter-context outer-scope banner:
-  -- a touch lighter than background1 and nudged toward the theme's greens.
+  -- Subtle green-tinted fill for the treesitter-context outer-scope banner
   context_background = "#26302a",
 
   -- Syntax highlighting
@@ -136,10 +117,6 @@ local M = {
   variable_builtin = base_colors.pink,
   constant = base_colors.pink,
   comment = "#8f8476",
-  copilot_completion = "#737272",
-  --
-  barbar_current = "#8ec07c",
-  search = "#393527",
 }
 
 return M

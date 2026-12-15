@@ -1,4 +1,3 @@
-local cmp = require "plugins.lsp.cmp"
 local lazydev = require "plugins.lsp.lazydev"
 local mason = require "plugins.lsp.mason"
 local treesitter_context = require "plugins.lsp.nvim-treesitter-context"
@@ -9,9 +8,10 @@ return {
   treesitter_context,
   mason,
   {
-    "williamboman/mason-lspconfig.nvim",
+    "mason-org/mason-lspconfig.nvim",
+    event = "VeryLazy",
     dependencies = {
-      "mason.nvim",
+      "mason-org/mason.nvim",
       "neovim/nvim-lspconfig",
     },
     -- Installs the listed servers via Mason, then auto-enables them with
@@ -37,18 +37,72 @@ return {
         "jsonls",
       },
     },
+    config = function(_, opts)
+      -- Tune rust_analyzer for fast startup and comprehension across large multi-crate workspaces
+      vim.lsp.config("rust_analyzer", {
+        settings = {
+          ["rust-analyzer"] = {
+            cargo = {
+              buildScripts = { enable = true },
+              targetDir = true,
+            },
+            procMacro = { enable = true },
+            cachePriming = { enable = false },
+            check = {
+              workspace = false,
+              allTargets = false,
+            },
+            files = {
+              excludeDirs = {
+                ".git",
+                "target",
+                "node_modules",
+                "data",
+                "sources",
+                "web",
+                "research",
+                "studies",
+                "config",
+              },
+            },
+            workspace = {
+              symbol = {
+                search = { kind = "all_symbols" },
+              },
+            },
+            inlayHints = {
+              chainingHints = { enable = true },
+              typeHints = { enable = true },
+              parameterHints = { enable = true },
+              closingBraceHints = { enable = false },
+              bindingModeHints = { enable = false },
+            },
+          },
+        },
+      })
+
+      require("mason-lspconfig").setup(opts)
+      -- Re-trigger Neovim's LSP FileType hook for buffers already open when
+      -- VeryLazy fires so LSP attaches without blocking initial startup.
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= "" then
+          pcall(vim.api.nvim_exec_autocmds, "FileType", {
+            buffer = buf,
+            group = "nvim.lsp.enable",
+          })
+        end
+      end
+    end,
   },
-  cmp,
   lazydev,
   {
     "folke/ts-comments.nvim",
     opts = {},
     event = "VeryLazy",
-    enabled = vim.fn.has "nvim-0.10.0" == 1,
   },
   {
     "folke/trouble.nvim",
-    opts = {}, -- for default options, refer to the configuration section for custom setup.
+    opts = {},
     cmd = "Trouble",
     keys = {
       {
@@ -63,8 +117,8 @@ return {
       },
       {
         "<leader>cs",
-        "<cmd>Trouble symbols toggle focus=false<cr>",
-        desc = "Symbols (Trouble)",
+        "<cmd>Trouble symbols toggle focus=false win.position=right<cr>",
+        desc = "Symbols outline (Trouble)",
       },
       {
         "<leader>cl",
