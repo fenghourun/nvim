@@ -1,4 +1,14 @@
 local function set_autocmds()
+  -- Trigger autoread silently when returning to a buffer or pane edited on disk
+  vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI" }, {
+    group = vim.api.nvim_create_augroup("AutoChecktime", { clear = true }),
+    callback = function()
+      if vim.fn.mode() ~= "c" and vim.bo.buftype == "" then
+        pcall(vim.cmd, "checktime")
+      end
+    end,
+  })
+
   -- Don't continue comments on next line after enter
   vim.api.nvim_create_autocmd("FileType", {
     pattern = "*",

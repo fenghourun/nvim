@@ -7,6 +7,8 @@ return function()
   -- highlight links never clobber the group when lazy-loaded.
   vim.api.nvim_set_hl(0, "SnacksPicker", { bg = "none", fg = colors.text_primary })
   vim.api.nvim_set_hl(0, "SnacksNormal", { bg = "none", fg = colors.text_primary })
+  vim.api.nvim_set_hl(0, "SnacksNormalNC", { bg = "none", fg = colors.text_primary })
+  vim.api.nvim_set_hl(0, "SnacksFooter", { bg = "none", fg = colors.text_primary })
   vim.api.nvim_set_hl(0, "SnacksList", { bg = "none", fg = colors.text_primary })
   vim.api.nvim_set_hl(0, "SnacksPickerTree", { fg = colors.line })
   vim.api.nvim_set_hl(0, "SnacksPickerTitle", { fg = colors.red, bg = "none" })

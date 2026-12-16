@@ -1,7 +1,1 @@
-plugin
-.vscode
-**/*/dist
-.luarc.json
-lua/plugins/meta.lua
 .claude/settings.local.json
-lua/vim/

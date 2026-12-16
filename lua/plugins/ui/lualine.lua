@@ -101,21 +101,17 @@ local config_lualine = function()
       },
       lualine_x = {
         {
-          -- Lsp server name .
+          -- Attached LSP servers for the current buffer
           function()
-            local msg = "No Active Lsp"
-            local buf_ft = vim.api.nvim_get_option_value("filetype", { buf = 0 })
-            local clients = vim.lsp.get_clients()
-            if next(clients) == nil then
-              return msg
+            local clients = vim.lsp.get_clients { bufnr = 0 }
+            if #clients == 0 then
+              return "No Active Lsp"
             end
+            local names = {}
             for _, client in ipairs(clients) do
-              local filetypes = client.config.filetypes
-              if filetypes and vim.fn.index(filetypes, buf_ft) ~= -1 then
-                return client.name
-              end
+              names[#names + 1] = client.name
             end
-            return msg
+            return table.concat(names, ", ")
           end,
           icon = " ",
           color = { fg = colors.lualine_lsp_foreground },

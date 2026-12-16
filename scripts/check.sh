@@ -107,22 +107,42 @@ nvim --headless \
       },
     })
 
-    -- Unit-test explorer_counts formatting
+    -- Unit-test explorer_counts formatting, test detection, and age formatting
     local ec = require("util.explorer_counts")
     assert(ec.fmt_compact_lines(0) == "0 L", "0 L")
     assert(ec.fmt_compact_lines(42) == "42 L", "42 L")
     assert(ec.fmt_compact_lines(1044) == "1.0k L", "1.0k L")
     assert(ec.fmt_compact_lines(45300) == "45.3k L", "45.3k L")
     assert(ec.fmt_compact_lines(1350000) == "1.4M L", "1.4M L")
+    assert(ec.is_test_path("/repo/crates/foo/tests/bar.rs") == true, "tests dir")
+    assert(ec.is_test_path("/repo/crates/foo/src/risk_tests.rs") == true, "_tests.rs")
+    assert(ec.is_test_path("/repo/crates/foo/src/runner.rs") == false, "prod rs")
+    assert(ec.is_test_path("/repo/crates/foo/src/kani_proofs.rs") == false, "kani proofs stay bright")
+    assert(ec.fmt_age(30) == "now", "now")
+    assert(ec.fmt_age(7200) == "2h", "2h")
+    assert(ec.fmt_age(86400 * 3) == "3d", "3d")
+    assert(ec.fmt_age(86400 * 21) == "3w", "3w")
 
-    -- Open representative files across filetypes
+    -- Open representative files across filetypes (self-contained temp fixtures)
     local root = vim.fn.stdpath("config")
-    for _, rel in ipairs({ "init.lua", "test/test.rs", "test/test.py", "test/test.lean" }) do
-      vim.cmd("edit " .. vim.fn.fnameescape(root .. "/" .. rel))
-      if rel ~= "test/test.lean" and vim.wo.foldmethod ~= "expr" then
-        fail("expected TS AST folding on " .. rel .. ", got " .. vim.wo.foldmethod)
+    local tmp = vim.fn.tempname()
+    vim.fn.mkdir(tmp, "p")
+    local fixtures = {
+      { path = root .. "/init.lua", ts = true },
+      { path = tmp .. "/sample.rs", content = { "pub fn add(a: i32, b: i32) -> i32 {", "  a + b", "}" }, ts = true },
+      { path = tmp .. "/sample.py", content = { "def add(a: int, b: int) -> int:", "    return a + b" }, ts = true },
+      { path = tmp .. "/sample.lean", content = { "theorem trivial_eq : 1 = 1 := rfl" }, ts = false },
+    }
+    for _, fx in ipairs(fixtures) do
+      if fx.content then
+        vim.fn.writefile(fx.content, fx.path)
+      end
+      vim.cmd("edit " .. vim.fn.fnameescape(fx.path))
+      if fx.ts and vim.wo.foldmethod ~= "expr" then
+        fail("expected TS AST folding on " .. fx.path .. ", got " .. vim.wo.foldmethod)
       end
     end
+    vim.fn.delete(tmp, "rf")
 
     if vim.v.errmsg ~= "" then
       fail("post-smoke v:errmsg = " .. vim.v.errmsg)
