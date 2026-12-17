@@ -123,6 +123,23 @@ nvim --headless \
     assert(ec.fmt_age(86400 * 3) == "3d", "3d")
     assert(ec.fmt_age(86400 * 21) == "3w", "3w")
 
+    -- Verify every configured LSP server exists in nvim-lspconfig and is not deprecated
+    local lsp_specs = require("plugins.lsp.init")
+    for _, spec in ipairs(lsp_specs) do
+      if type(spec) == "table" and spec[1] == "mason-org/mason-lspconfig.nvim" then
+        for _, server in ipairs(spec.opts.ensure_installed or {}) do
+          local files = vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", false)
+          if #files == 0 then
+            fail("LSP server not found in runtimepath: " .. server)
+          end
+          local src = table.concat(vim.fn.readfile(files[1]), "\n")
+          if src:find("vim%.deprecate") or src:lower():find("is deprecated") then
+            fail("LSP server is deprecated in nvim-lspconfig: " .. server)
+          end
+        end
+      end
+    end
+
     -- Open representative files across filetypes (self-contained temp fixtures)
     local root = vim.fn.stdpath("config")
     local tmp = vim.fn.tempname()

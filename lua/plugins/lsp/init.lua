@@ -18,23 +18,15 @@ return {
     -- vim.lsp.enable() (mason-lspconfig `automatic_enable` defaults to true).
     opts = {
       ensure_installed = {
+        "rust_analyzer",
         "pyright",
         "ruff",
-        "rust_analyzer",
-        "biome",
         "ts_ls",
-        "terraformls",
-        "gh_actions_ls",
-        "prismals",
-        "bashls",
-        "stylelint_lsp",
-        "vimls",
-        "dockerls",
-        "cssls",
-        "somesass_ls",
-        "taplo",
+        "biome",
+        "tombi",
         "lua_ls",
         "jsonls",
+        "bashls",
       },
     },
     config = function(_, opts)

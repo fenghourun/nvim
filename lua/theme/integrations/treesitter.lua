@@ -57,4 +57,10 @@ return function()
     { fg = colors.grey, bg = colors.context_background }
   )
   vim.api.nvim_set_hl(0, "TreesitterContextBottom", { bg = colors.context_background })
+  -- Prevent LSP inactive-code semantic tokens (`#[cfg(kani)]`,
+  -- `#[cfg(target_os = "linux")]`, `#ifdef`) from overriding Tree-sitter
+  -- syntax highlighting with flat comment color. Real comments are still
+  -- highlighted by Tree-sitter's `@comment`.
+  vim.api.nvim_set_hl(0, "@lsp.type.comment", {})
+  vim.api.nvim_set_hl(0, "@lsp.type.comment.rust", {})
 end
